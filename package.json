@@ -54,7 +54,7 @@
     "connect-redis": "^10.0.0",
     "csrf-sync": "^4.2.1",
     "express": "^5.3.0",
-    "express-prom-bundle": "^8.0.0",
+    "express-prom-bundle": "^9.0.0",
     "express-session": "^1.19.0",
     "fuse.js": "7.5.0",
     "govuk-frontend": "^6.6.0",
