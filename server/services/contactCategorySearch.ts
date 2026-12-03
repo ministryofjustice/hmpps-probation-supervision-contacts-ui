@@ -40,7 +40,7 @@ export const buildCategoryCheckboxItems = (
   if (flags?.enableCheckOutcomes20261124Squad3 && contactTypes) {
     categories = []
     contactTypes.forEach(entry => {
-      Object.keys(entry.categories).forEach(key => {
+      Object.keys(entry.categories ?? {}).forEach(key => {
         if (!categories.includes(key as Category)) {
           categories.push(key as Category)
         }
@@ -75,7 +75,7 @@ export const buildSearchResults = (
     entries = contactTypes
     entries.forEach(entry => {
       if (entry.categories) {
-        Object.keys(entry.categories).forEach((category: Category) => {
+        Object.keys(entry.categories ?? {}).forEach((category: Category) => {
           if (categories.includes(category)) {
             if (!grouped.has(category)) {
               grouped.set(category, { items: [], subcategories: new Map() })

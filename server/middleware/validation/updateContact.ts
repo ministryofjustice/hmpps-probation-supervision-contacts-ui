@@ -54,7 +54,7 @@ const updateContact: RequestHandler = (req, res, next) => {
   const detailsRaw = getStringValue(body.details)
   const detailsLength = countTextareaChars(detailsRaw)
 
-  const isOutcome = outcomeRequired
+  const isOutcome = contactDetailsOutcomes?.length > 0
   let outcomeSection
   let outcomeLabel
 

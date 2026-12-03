@@ -68,12 +68,11 @@ const updateContactController = {
       }
       const contactDetailsOutcomes: ContactOutcome[] =
         (res.locals.flags?.enableCheckOutcomes20261124Squad3
-          ? Object.values((contactDetails as ContactTypeFullDetail)?.outcomes)?.filter(outcome =>
+          ? Object.values((contactDetails as ContactTypeFullDetail)?.outcomes ?? {}).filter(outcome =>
               res.locals.outcomeCodes?.includes(outcome.value),
             )
           : (contactDetails as ContactTypeDetail)?.outcomes) ?? []
-      const outcomeRequired = contactDetailsOutcomes?.length > 1
-      const isOutcome = outcomeRequired
+      const isOutcome = contactDetailsOutcomes?.length > 0
       let outcomeSection
       let outcomeLabel
       const showResponsibleOfficer: string | undefined = !res.locals.isResponsibleOfficer ? showOfficer : undefined
@@ -144,7 +143,10 @@ const updateContactController = {
       }
 
       const isOutcome = res.locals.flags?.enableCheckOutcomes20261124Squad3
-        ? res.locals.contactTypes.some((entry: ContactTypeFullDetail) => entry.description === displayName)
+        ? res.locals.contactTypes.some(
+            (entry: ContactTypeFullDetail) =>
+              entry.description === displayName && Object.keys(entry.outcomes ?? {}).length > 0,
+          )
         : OutcomeContactTypeDetails(res.locals.flags).some(item => item.description === displayName)
 
       const contactService = new ContactService(masApiClient)

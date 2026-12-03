@@ -8,7 +8,7 @@ import { CreateContactRequest } from '../data/model/contacts'
 import ContactService from '../services/contactService'
 import config from '../config'
 import sendAuditMessage, { AuditAction, SubjectType } from '../middleware/sendAuditMessage'
-import { ContactTypeOptions } from '../data/model/contactTypes'
+import { ContactTypeOption, ContactTypeOptions } from '../data/model/contactTypes'
 import {
   buildCategoryCheckboxItems,
   buildKeywordSearchResults,
@@ -96,7 +96,7 @@ const addContactController = {
         selectedCategories: [],
         searchResults: null,
         searchByCategoryTabActive: false,
-        contactTypeLinksJson: buildContactTypeLinksJson(crn, res.locals.flags, backUrl),
+        contactTypeLinksJson: buildContactTypeLinksJson(crn, res.locals.flags, backUrl, res.locals.contactTypes),
         lastCategories: '',
         csrfToken: res.locals.csrfToken,
         contactLogUrl: `${config.manageProbationUrl}/case/${crn}/activity-log`,
@@ -300,8 +300,10 @@ const addContactController = {
       const date = getStringValue(req.body?.date)
       const time = getStringValue(req.body?.time)
       const outcomeCode = getStringValue(req.body?.outcomeCode)
-      const contactTypes = ContactTypeOptions(res.locals.flags)
-      const selectedContactType = contactTypes.find(c => slugify(c.description) === slug)!
+      const contactTypes = res.locals.flags?.enableCheckOutcomes20261124Squad3
+        ? res.locals.contactTypes
+        : ContactTypeOptions(res.locals.flags)
+      const selectedContactType = contactTypes.find((c: ContactTypeOption) => slugify(c.description) === slug)!
       const contactService = new ContactService(masApiClient)
       const pp = await masApiClient.getProbationPractitioner(crn, username)
 

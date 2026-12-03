@@ -74,7 +74,7 @@ export const updateContactOutcomeCode = (
   }
   const contactDetailsOutcomes =
     (flags?.enableCheckOutcomes20261124Squad3
-      ? Object.values((contactDetails as ContactTypeFullDetail)?.outcomes)?.filter(outcome =>
+      ? Object.values((contactDetails as ContactTypeFullDetail)?.outcomes ?? {})?.filter(outcome =>
           outcomeCodes?.includes(outcome.value),
         )
       : (contactDetails as ContactTypeDetail)?.outcomes) ?? []

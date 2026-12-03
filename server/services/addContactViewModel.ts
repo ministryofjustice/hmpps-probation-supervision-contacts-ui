@@ -67,7 +67,7 @@ export const buildAddContactViewModel = (
   const isPersonOnly = !!detail && PERSON_ONLY_CONTACT_CODES.has(detail.code)
   const outcomes: ContactOutcome[] =
     (flags?.enableCheckOutcomes20261124Squad3
-      ? Object.values((detail as ContactTypeFullDetail)?.outcomes)?.filter(outcome =>
+      ? Object.values((detail as ContactTypeFullDetail)?.outcomes ?? {})?.filter(outcome =>
           outcomeCodes?.includes(outcome.value),
         )
       : (detail as ContactTypeDetail)?.outcomes) ?? []
