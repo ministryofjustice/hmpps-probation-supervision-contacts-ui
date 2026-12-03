@@ -1,6 +1,7 @@
 {% extends "../../partials/layout.njk" %}
 {% from "_components/summary-card/macro.njk" import appSummaryCard %}
 {%- from "moj/components/date-picker/macro.njk" import mojDatePicker -%}
+{%- from "moj/components/alert/macro.njk" import mojAlert -%}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
@@ -12,6 +13,7 @@
 {% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "_components/compliance-tag/macro.njk" import appComplianceTag %}
 {% from "../../partials/breadcrumb.njk" import breadcrumb %}
+
 {% set dateParts = contact.appointment.startDateTime.split('T')[0].split('-') %}
 {% set appointmentDate =
   (dateParts[2] | int) + '/' +
@@ -67,6 +69,41 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-three-quarters">
+      {% set ETlist = ['ET03', 'ET04', 'ET06', 'ET08', 'ET10'] %}
+      {% if isEarlyTermination and ETlist.includes(currentOutcome) %}
+        {% set bannerHtml %}
+            {% if currentOutcome === 'ET03' %}
+                <p class="govuk-body">Your early termination request has been approved by the panel.</br>
+                You need to
+                    <a class="govuk-link" href="{{deliusDeepLinkUrl('UpdateContact', contact.personSummary.crn, contact.appointment.id)}}" target="_blank" rel="external noopener noreferrer">
+                        complete the termination of the sentence on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
+                    </a>
+                </p>
+            {% elif currentOutcome === 'ET04' %}
+                <p class="govuk-body">{{headerPersonName}} has been informed of their early termination approval.</p>
+                <p class="govuk-body">You need to
+                    <a class="govuk-link" href="{{deliusDeepLinkUrl('UpdateContact', contact.personSummary.crn, contact.appointment.id)}}" target="_blank" rel="external noopener noreferrer">
+                        complete the termination of the sentence on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
+                    </a>
+                </p>
+            {% else %}
+                <p class="govuk-body">Your early termination request has been declined by the panel.</p>
+                <p class="govuk-body">You need to review the panel's reasons and add any required information to
+                    <a class="govuk-link" href="{{deliusDeepLinkUrl('UpdateContact', contact.personSummary.crn, contact.appointment.id)}}" target="_blank" rel="external noopener noreferrer">
+                        manage the outcome on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
+                    </a>
+                </p>
+            {% endif %}
+        {% endset %}
+        {{ mojAlert({
+            variant: "information",
+            html: bannerHtml,
+            dismissible: false,
+            attributes: {
+                "data-qa": 'ETAlert'
+            }
+        }) }}
+      {% endif %}
 
       <h1 class="govuk-heading-l">
         Update contact about {{displayName | toSentenceCase([], null, false, true)}}

@@ -59,7 +59,11 @@ const updateContactController = {
       const isOutcome = OutcomeContactTypeDetails(res.locals.flags).some(item => item.description === displayName)
       let outcomeSection
       let outcomeLabel
+      let currentOutcome
       const showResponsibleOfficer: string | undefined = !res.locals.isResponsibleOfficer ? showOfficer : undefined
+
+      const isEarlyTermination =
+        res.locals.flags?.enableEarlyTermination20261103Squad3 && displayName === 'Early termination request'
 
       if (isOutcome) {
         const result = buildUpdateContactViewModelWithOutcome(
@@ -69,11 +73,12 @@ const updateContactController = {
           },
           res.locals.flags,
         )
+        if (isEarlyTermination) {
+          currentOutcome = result.currentOutcome
+        }
         outcomeSection = result.outcomeSection
         outcomeLabel = result.outcomeLabel
       }
-      const isEarlyTermination =
-        res.locals.flags?.enableEarlyTermination20261103Squad3 && displayName === 'Early termination request'
 
       const templates: { link: string; name: string }[] = []
       if (res.locals.flags?.enableEarlyTermination20261103Squad3 && res.locals.contactCode) {
@@ -99,6 +104,7 @@ const updateContactController = {
         responsibleOfficerSurname: getStringValue(res.locals.responsibleOfficerSurname),
         dateToday: DateTime.now().toFormat('d/M/yyyy'),
         templates,
+        currentOutcome,
         isEarlyTermination,
       })
     }

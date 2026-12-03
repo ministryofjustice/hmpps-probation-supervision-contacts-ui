@@ -47,6 +47,7 @@ export const buildUpdateContactViewModelWithOutcome = (
     })),
   }
   return {
+    currentOutcome: selectedOutcome?.value,
     outcomeSection,
     outcomeLabel,
   }

@@ -14,6 +14,7 @@ import config from '../config'
 import logger from '../../logger'
 import { merge } from './merge'
 import { convertToTitleCase } from './convertToTitleCase'
+import { deliusDeepLinkUrl } from './deliusDeepLinkUrl'
 
 export default function nunjucksSetup(app: express.Express): void {
   app.set('view engine', 'njk')
@@ -62,6 +63,7 @@ export default function nunjucksSetup(app: express.Express): void {
   njkEnv.addFilter('merge', merge)
   njkEnv.addFilter('convertToTitleCase', convertToTitleCase)
   njkEnv.addFilter('toSentenceCase', toSentenceCase)
+  njkEnv.addGlobal('deliusDeepLinkUrl', deliusDeepLinkUrl)
 
   arnsNunjucksSetup(njkEnv)
   mpopNunjucksSetup(njkEnv)
