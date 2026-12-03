@@ -16,6 +16,11 @@ export const ET_ENTRIES = (flags: FeatureFlags = {}): ContactTypeDetail[] => [
 
 export const BASE_ET_OUTCOMES: ContactOutcome[] = [
   {
+    label: 'Approval letter sent',
+    value: 'ET04',
+    systemLabel: 'Approval Letter Sent',
+  },
+  {
     label: 'Checklist in progress',
     value: 'ET01',
     systemLabel: 'Checklist in progress',
@@ -30,18 +35,15 @@ export const BASE_ET_OUTCOMES: ContactOutcome[] = [
     value: 'ET07',
     systemLabel: 'Deferred by Practitioner',
   },
-]
-
-export const ADD_ET_OUTCOMES: ContactOutcome[] = [
+  {
+    label: 'Panel date confirmed',
+    value: 'ET09',
+    systemLabel: 'Panel Date Confirmed',
+  },
   {
     label: 'Panel decision approved',
     value: 'ET03',
     systemLabel: 'Panel Decision Approved',
-  },
-  {
-    label: 'Approval letter sent',
-    value: 'ET04',
-    systemLabel: 'Approval Letter Sent',
   },
   {
     label: 'Panel decision declined – supervision package not delivered',
@@ -58,14 +60,9 @@ export const ADD_ET_OUTCOMES: ContactOutcome[] = [
     value: 'ET08',
     systemLabel: 'Panel Decision Declined – Other',
   },
-  {
-    label: 'Panel date confirmed',
-    value: 'ET09',
-    systemLabel: 'Panel Date Confirmed',
-  },
 ]
 
-export const INACTIVE_ET_OUTCOMES: ContactOutcome[] = [
+export const ADD_ET_OUTCOMES: ContactOutcome[] = [
   {
     label: 'Panel decision declined - further information required',
     value: 'ET10',
