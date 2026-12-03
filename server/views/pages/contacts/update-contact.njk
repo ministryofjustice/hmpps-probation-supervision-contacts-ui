@@ -80,7 +80,7 @@
                     </a>
                 </p>
             {% elif currentOutcome === 'ET04' %}
-                <p class="govuk-body">{{headerPersonName}} has been informed of their early termination approval.</p>
+                <p class="govuk-body">{{headerPersonName.forename}} has been informed of their early termination approval.</p>
                 <p class="govuk-body">You need to
                     <a class="govuk-link" href="{{deliusDeepLinkUrl('eventsList', contact.personSummary.crn)}}" target="_blank" rel="external noopener noreferrer">
                         complete the termination of the sentence on NDelius.<span class="govuk-visually-hidden"> (opens in new tab)</span>
