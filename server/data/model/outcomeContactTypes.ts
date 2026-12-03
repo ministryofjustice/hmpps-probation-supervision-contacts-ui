@@ -59,14 +59,17 @@ export const ADD_ET_OUTCOMES: ContactOutcome[] = [
     systemLabel: 'Panel Decision Declined – Other',
   },
   {
-    label: 'Panel decision declined - further information required',
-    value: 'ET10',
-    systemLabel: 'Panel Decision Declined - Further information reqd',
-  },
-  {
     label: 'Panel date confirmed',
     value: 'ET09',
     systemLabel: 'Panel Date Confirmed',
+  },
+]
+
+export const INACTIVE_ET_OUTCOMES: ContactOutcome[] = [
+  {
+    label: 'Panel decision declined - further information required',
+    value: 'ET10',
+    systemLabel: 'Panel Decision Declined - Further information reqd',
   },
   {
     label: 'Not suitable for early termination - Impact/Reset',
