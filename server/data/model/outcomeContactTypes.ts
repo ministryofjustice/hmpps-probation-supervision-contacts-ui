@@ -39,6 +39,11 @@ export const ADD_ET_OUTCOMES: ContactOutcome[] = [
     systemLabel: 'Panel Decision Approved',
   },
   {
+    label: 'Approval letter sent',
+    value: 'ET04',
+    systemLabel: 'Approval Letter Sent',
+  },
+  {
     label: 'Panel decision declined – supervision package not delivered',
     value: 'ET05',
     systemLabel: 'Panel Decision Declined – SP not delivered',
