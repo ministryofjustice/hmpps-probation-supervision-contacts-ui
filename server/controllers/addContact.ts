@@ -248,10 +248,18 @@ const addContactController = {
       const contactTypes = ContactTypeOptions(res.locals.flags)
       const selectedContactType = contactTypes.find(c => slugify(c.description) === slug)!
       const contactService = new ContactService(masApiClient)
-      const pp = await masApiClient.getProbationPractitioner(crn, username)
+      const userDetails = await masApiClient.getUserProviders(username)
+      let staffCode = userDetails?.defaultUserDetails?.staffCode || 'UNKNOWN'
+      let teamCode =
+        userDetails?.teams.find(team => team.description === userDetails.defaultUserDetails.team)?.code || 'UNKNOWN'
 
-      const staffCode = pp?.code || 'UNKNOWN'
-      const teamCode = pp?.team?.code || 'UNKNOWN'
+      // Fallback logic if staffCode or teamCode is UNKNOWN
+      if (staffCode === 'UNKNOWN' || teamCode === 'UNKNOWN') {
+        const pp = await masApiClient.getProbationPractitioner(crn, username)
+        staffCode = pp?.code || 'UNKNOWN'
+        teamCode = pp?.team?.code || 'UNKNOWN'
+      }
+
       const eventId = sentence === 'PERSON_LEVEL_CONTACT' ? null : Number(sentence)
       const payload: CreateContactRequest = {
         date: formattedDate(date),

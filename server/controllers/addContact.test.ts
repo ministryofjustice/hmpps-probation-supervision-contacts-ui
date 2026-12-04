@@ -720,5 +720,46 @@ describe('addContactController', () => {
         },
       )
     })
+
+    it('falls back to probation practitioner details when staffCode or teamCode is UNKNOWN', async () => {
+      mockMasApiClient.getUserProviders.mockResolvedValue({
+        defaultUserDetails: {
+          staffCode: 'UNKNOWN',
+          username: 'test-user',
+          homeArea: 'N99',
+          team: 'Team One',
+        },
+        teams: [{ description: 'Different Team', code: 'N99' }],
+      })
+
+      mockMasApiClient.getProbationPractitioner.mockResolvedValue({
+        code: 'N01A001',
+        name: { forename: 'jane', surname: 'doe' },
+        provider: { code: 'N01', name: 'NPS North West' },
+        team: { description: 'Team One', code: 'N01T01' },
+        unallocated: false,
+        username: 'PRACTITIONER1',
+      })
+
+      const req = createReq({
+        params: { crn: 'X123456', contactType: 'email-or-text-from-other' },
+      })
+      const res = createRes()
+
+      await addContactController.postAddContactType(mockMasApiClient as unknown as MasApiClient)(req, res, next)
+
+      expect(mockMasApiClient.getProbationPractitioner).toHaveBeenCalledWith('X123456', 'test-user')
+
+      expect(mockCreateContact).toHaveBeenCalledWith(
+        'X123456',
+        expect.objectContaining({
+          staffCode: 'N01A001',
+          teamCode: 'N01T01',
+        }),
+        'test-user',
+      )
+
+      expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('/case/X123456/activity-log'))
+    })
   })
 })
