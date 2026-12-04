@@ -4,6 +4,8 @@ import { addContactValidation } from '../../properties/validation/addContactType
 import { buildAddContactViewModel } from '../../services/addContactViewModel'
 import { resolveBackUrl } from '../../utils/backLink'
 import { getContactTypeDetailBySlug } from '../../services/contactTypeDetails'
+import { ContactTypeFullDetail } from '../../data/model/contactInfo'
+import { slugify } from '../../utils/slugify'
 
 const getStringValue = (value: unknown): string => {
   if (Array.isArray(value)) {
@@ -27,7 +29,9 @@ const addContactType: RequestHandler = (req, res, next) => {
   const formValues = getFormValues(req.body as Record<string, unknown>)
   const rawSlug = getStringValue(req.params?.contactType)
   const slug = rawSlug.replace(/^add-/, '')
-  const detail = getContactTypeDetailBySlug(slug, res.locals.flags)
+  const detail = res.locals.flags?.enableCheckOutcomes20261124Squad3
+    ? (res.locals.contactTypes as ContactTypeFullDetail[])?.find(entry => slugify(entry.description) === slug)
+    : getContactTypeDetailBySlug(slug, res.locals.flags)
 
   const validationErrors = validateWithSpec(
     req.body,
@@ -69,6 +73,8 @@ const addContactType: RequestHandler = (req, res, next) => {
         csrfToken: getStringValue(res.locals.csrfToken),
         backUrl: resolveBackUrl(req.query?.backUrl, crn),
         documentTemplates: res.locals.documentTemplates,
+        outcomeCodes: res.locals.outcomeCodes,
+        contactTypes: res.locals.contactTypes,
       },
       res.locals.flags,
     )

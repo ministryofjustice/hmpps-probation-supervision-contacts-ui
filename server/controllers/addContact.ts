@@ -8,7 +8,7 @@ import { CreateContactRequest } from '../data/model/contacts'
 import ContactService from '../services/contactService'
 import config from '../config'
 import sendAuditMessage, { AuditAction, SubjectType } from '../middleware/sendAuditMessage'
-import { ContactTypeOptions } from '../data/model/contactTypes'
+import { ContactTypeOption, ContactTypeOptions } from '../data/model/contactTypes'
 import {
   buildCategoryCheckboxItems,
   buildKeywordSearchResults,
@@ -20,17 +20,36 @@ import { isBlank } from '../utils/isBlank'
 import { FeatureFlags } from '../data/model/featureFlags'
 import { showOfficer } from '../data/model/contants'
 import { resolveBackUrl, withBackUrl } from '../utils/backLink'
+import { ContactTypeFullDetail } from '../data/model/contactInfo'
 
-const buildContactTypeLinksJson = (crn: string, flags: FeatureFlags = {}, backUrl?: string) =>
-  JSON.stringify(
+const buildContactTypeLinksJson = (
+  crn: string,
+  flags: FeatureFlags = {},
+  backUrl?: string,
+  contactTypes?: ContactTypeFullDetail[],
+) => {
+  if (flags?.enableCheckOutcomes20261124Squad3 && contactTypes) {
+    return JSON.stringify(
+      [...new Set(contactTypes.map(t => t.description))].map(description => ({
+        text: description,
+        href: withBackUrl(`/case/${crn}/contacts/add-${slugify(description)}`, backUrl),
+      })),
+    )
+  }
+  return JSON.stringify(
     [...new Set(ContactTypeOptions(flags).map(t => t.description))].map(description => ({
       text: description,
       href: withBackUrl(`/case/${crn}/contacts/add-${slugify(description)}`, backUrl),
     })),
   )
+}
 
-const isContactTypeValid = (slug: string, flags: FeatureFlags = {}) =>
-  ContactTypeOptions(flags).some(c => slugify(c.description) === slug)
+const isContactTypeValid = (slug: string, flags: FeatureFlags = {}, contactTypes?: ContactTypeFullDetail[]) => {
+  if (flags?.enableCheckOutcomes20261124Squad3 && contactTypes) {
+    return contactTypes.some(c => slugify(c.description) === slug)
+  }
+  return ContactTypeOptions(flags).some(c => slugify(c.description) === slug)
+}
 
 export const getStringValue = (value: unknown): string => {
   if (Array.isArray(value)) {
@@ -57,8 +76,14 @@ const addContactController = {
 
       await sendAuditMessage(res, AuditAction.VIEW_ADD_FREQUENTLY_USED_CONTACT, crn as string, SubjectType.CRN)
 
-      const contactTypes = Array.isArray(res.locals.contactTypes) ? res.locals.contactTypes : []
-      const frequentlyUsedContacts = buildFrequentlyUsedContacts(contactTypes, crn, backUrl)
+      let frequentlyUsedContacts
+      if (res.locals.flags?.enableCheckOutcomes20261124Squad3 && res.locals.frequentContactTypes) {
+        const { frequentContactTypes } = res.locals
+        frequentlyUsedContacts = buildFrequentlyUsedContacts(frequentContactTypes, crn, backUrl)
+      } else {
+        const contactTypes = Array.isArray(res.locals.contactTypes) ? res.locals.contactTypes : []
+        frequentlyUsedContacts = buildFrequentlyUsedContacts(contactTypes, crn, backUrl)
+      }
 
       if (req.query?.contactType === 'APPOINTMENT') {
         const uuid = crypto.randomUUID()
@@ -67,11 +92,11 @@ const addContactController = {
       return res.render('pages/contacts/add-frequently-used-contact', {
         crn,
         frequentlyUsedContacts,
-        categoryCheckboxItems: buildCategoryCheckboxItems([], res.locals.flags),
+        categoryCheckboxItems: buildCategoryCheckboxItems([], res.locals.flags, res.locals.contactTypes),
         selectedCategories: [],
         searchResults: null,
         searchByCategoryTabActive: false,
-        contactTypeLinksJson: buildContactTypeLinksJson(crn, res.locals.flags, backUrl),
+        contactTypeLinksJson: buildContactTypeLinksJson(crn, res.locals.flags, backUrl, res.locals.contactTypes),
         lastCategories: '',
         csrfToken: res.locals.csrfToken,
         contactLogUrl: `${config.manageProbationUrl}/case/${crn}/activity-log`,
@@ -94,13 +119,19 @@ const addContactController = {
       )
       const action = req.query?.action
 
-      const contactTypes = Array.isArray(res.locals.contactTypes) ? res.locals.contactTypes : []
-      const frequentlyUsedContacts = buildFrequentlyUsedContacts(contactTypes, crn, backUrl)
+      let frequentlyUsedContacts
+      if (res.locals.flags?.enableCheckOutcomes20261124Squad3 && res.locals.frequentContactTypes) {
+        const { frequentContactTypes } = res.locals
+        frequentlyUsedContacts = buildFrequentlyUsedContacts(frequentContactTypes, crn, backUrl)
+      } else {
+        const contactTypes = Array.isArray(res.locals.contactTypes) ? res.locals.contactTypes : []
+        frequentlyUsedContacts = buildFrequentlyUsedContacts(contactTypes, crn, backUrl)
+      }
 
       const baseLocals = {
         crn,
         frequentlyUsedContacts,
-        categoryCheckboxItems: buildCategoryCheckboxItems([], res.locals.flags),
+        categoryCheckboxItems: buildCategoryCheckboxItems([], res.locals.flags, res.locals.contactTypes),
         searchResults: null as ReturnType<typeof buildSearchResults> | null,
         searchByCategoryTabActive: true,
         lastCategories: '',
@@ -124,12 +155,22 @@ const addContactController = {
         })
       }
 
-      const searchResults = buildSearchResults(selectedCategories, crn, res.locals.flags, backUrl)
+      const searchResults = buildSearchResults(
+        selectedCategories,
+        crn,
+        res.locals.flags,
+        backUrl,
+        res.locals.contactTypes,
+      )
 
       return res.render('pages/contacts/add-frequently-used-contact', {
         crn,
         frequentlyUsedContacts,
-        categoryCheckboxItems: buildCategoryCheckboxItems(selectedCategories, res.locals.flags),
+        categoryCheckboxItems: buildCategoryCheckboxItems(
+          selectedCategories,
+          res.locals.flags,
+          res.locals.contactTypes,
+        ),
         searchResults,
         searchByCategoryTabActive: true,
         lastCategories: selectedCategories.join(','),
@@ -146,18 +187,24 @@ const addContactController = {
       const keyword = typeof req.query?.keyword === 'string' ? req.query.keyword.trim() : ''
       const action = req.query?.action
 
-      const contactTypes = Array.isArray(res.locals.contactTypes) ? res.locals.contactTypes : []
-      const frequentlyUsedContacts = buildFrequentlyUsedContacts(contactTypes, crn, backUrl)
+      let frequentlyUsedContacts
+      if (res.locals.flags?.enableCheckOutcomes20261124Squad3 && res.locals.frequentContactTypes) {
+        const { frequentContactTypes } = res.locals
+        frequentlyUsedContacts = buildFrequentlyUsedContacts(frequentContactTypes, crn, backUrl)
+      } else {
+        const contactTypes = Array.isArray(res.locals.contactTypes) ? res.locals.contactTypes : []
+        frequentlyUsedContacts = buildFrequentlyUsedContacts(contactTypes, crn, backUrl)
+      }
 
       const baseLocals = {
         crn,
         frequentlyUsedContacts,
-        categoryCheckboxItems: buildCategoryCheckboxItems([], res.locals.flags),
+        categoryCheckboxItems: buildCategoryCheckboxItems([], res.locals.flags, res.locals.contactTypes),
         searchByCategoryTabActive: false,
         searchByKeywordTabActive: true,
         keywordSearch: keyword,
         keywordSearchResults: null as ReturnType<typeof buildKeywordSearchResults> | null,
-        contactTypeLinksJson: buildContactTypeLinksJson(crn, res.locals.flags, backUrl),
+        contactTypeLinksJson: buildContactTypeLinksJson(crn, res.locals.flags, backUrl, res.locals.contactTypes),
         lastCategories: '',
         csrfToken: res.locals.csrfToken,
         contactLogUrl: `${config.manageProbationUrl}/case/${crn}/activity-log`,
@@ -184,7 +231,13 @@ const addContactController = {
 
       return res.render('pages/contacts/add-frequently-used-contact', {
         ...baseLocals,
-        keywordSearchResults: buildKeywordSearchResults(keyword, crn, res.locals.flags, backUrl),
+        keywordSearchResults: buildKeywordSearchResults(
+          keyword,
+          crn,
+          res.locals.flags,
+          backUrl,
+          res.locals.contactTypes,
+        ),
       })
     }
   },
@@ -193,7 +246,7 @@ const addContactController = {
       const crn = getStringValue(req.params?.crn)
       const contactType = getStringValue(req.params?.contactType)
 
-      if (!isContactTypeValid(contactType, res.locals.flags)) {
+      if (!isContactTypeValid(contactType, res.locals.flags, res.locals.contactTypes)) {
         return next(createError(404, 'Not found'))
       }
 
@@ -221,6 +274,8 @@ const addContactController = {
           csrfToken: getStringValue(res.locals.csrfToken),
           backUrl: resolveBackUrl(req.query?.backUrl, crn),
           documentTemplates: res.locals.documentTemplates,
+          outcomeCodes: res.locals.outcomeCodes,
+          contactTypes: res.locals.contactTypes,
         },
         res.locals.flags,
       )
@@ -231,7 +286,7 @@ const addContactController = {
     return async (req, res, next) => {
       const { crn } = req.params as Record<string, string>
       const slug = req.params.contactType as string
-      if (!isContactTypeValid(slug, res.locals.flags)) {
+      if (!isContactTypeValid(slug, res.locals.flags, res.locals.contactTypes)) {
         return next(createError(404, 'Not found'))
       }
       await sendAuditMessage(res, AuditAction.ADD_CONTACT, crn, SubjectType.CRN)
@@ -245,8 +300,10 @@ const addContactController = {
       const date = getStringValue(req.body?.date)
       const time = getStringValue(req.body?.time)
       const outcomeCode = getStringValue(req.body?.outcomeCode)
-      const contactTypes = ContactTypeOptions(res.locals.flags)
-      const selectedContactType = contactTypes.find(c => slugify(c.description) === slug)!
+      const contactTypes = res.locals.flags?.enableCheckOutcomes20261124Squad3
+        ? res.locals.contactTypes
+        : ContactTypeOptions(res.locals.flags)
+      const selectedContactType = contactTypes.find((c: ContactTypeOption) => slugify(c.description) === slug)!
       const contactService = new ContactService(masApiClient)
       const pp = await masApiClient.getProbationPractitioner(crn, username)
 
