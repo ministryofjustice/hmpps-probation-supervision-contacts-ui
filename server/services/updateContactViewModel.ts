@@ -27,6 +27,7 @@ export const buildUpdateContactViewModelWithOutcome = (
 
   if (contactDetails?.outcomes?.length === 1) {
     return {
+      currentOutcome: selectedOutcome?.value,
       outcomeSection: false,
       outcomeLabel,
     }
@@ -47,6 +48,7 @@ export const buildUpdateContactViewModelWithOutcome = (
     })),
   }
   return {
+    currentOutcome: selectedOutcome?.value,
     outcomeSection,
     outcomeLabel,
   }

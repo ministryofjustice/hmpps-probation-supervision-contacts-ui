@@ -199,6 +199,7 @@ export interface Activity {
   deliusManaged?: boolean
   isVisor?: boolean
   eventId?: number
+  alert?: boolean
   component?: SentenceComponent
   nsiId?: number
   esupervisionId?: string

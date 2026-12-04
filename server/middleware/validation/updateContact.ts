@@ -55,6 +55,10 @@ const updateContact: RequestHandler = (req, res, next) => {
   const isOutcome = OutcomeContactTypeDetails(res.locals.flags).some(item => item.description === displayName)
   let outcomeSection
   let outcomeLabel
+  let currentOutcome
+
+  const isEarlyTermination =
+    res.locals.flags?.enableEarlyTermination20261103Squad3 && displayName === 'Early termination request'
 
   if (isOutcome) {
     const result = buildUpdateContactViewModelWithOutcome(
@@ -64,6 +68,9 @@ const updateContact: RequestHandler = (req, res, next) => {
       },
       res.locals.flags,
     )
+    if (isEarlyTermination) {
+      currentOutcome = result.currentOutcome
+    }
     outcomeSection = result.outcomeSection
     outcomeLabel = result.outcomeLabel
   }
@@ -72,9 +79,6 @@ const updateContact: RequestHandler = (req, res, next) => {
     const excess = detailsLength - CONTACT_DETAILS_MAX_LENGTH
     errorMessages.details = `You have entered ${excess} characters too many`
   }
-
-  const isEarlyTermination =
-    res.locals.flags?.enableEarlyTermination20261103Squad3 && displayName === 'Early termination request'
 
   const templates: { link: string; name: string }[] = []
   if (res.locals.flags?.enableEarlyTermination20261103Squad3 && res.locals.contactCode) {
@@ -105,6 +109,7 @@ const updateContact: RequestHandler = (req, res, next) => {
       dateToday: DateTime.now().toFormat('d/M/yyyy'),
       templates,
       isEarlyTermination,
+      currentOutcome,
     })
   }
 
