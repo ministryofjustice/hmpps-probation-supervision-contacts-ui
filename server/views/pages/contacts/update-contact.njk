@@ -125,11 +125,13 @@
      <div class="govuk-grid-column-three-quarters">
 
     {% if isEarlyTermination and (currentOutcome === 'ET03' or currentOutcome == 'ET04') %}
+        <p class="govuk-body" data-qa="noUpdates">
         {% if currentOutcome === 'ET03' %}
-            <p class="govuk-body">The panel has approved the early termination request. This means you can no longer update this contact on MPOP.</p>
+            The panel has approved the early termination request. This means you can no longer update this contact on MPOP.
         {% elif currentOutcome === 'ET04' %}
-            <p class="govuk-body">The approval letter has been sent. This means you can no longer update this contact on MPOP</p>
+            The approval letter has been sent. This means you can no longer update this contact on MPOP
         {% endif %}
+        </p>
     {% else %}
 
         <form method="post" enctype="multipart/form-data" novalidate>
