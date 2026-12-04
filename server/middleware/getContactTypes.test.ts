@@ -42,6 +42,36 @@ describe('getContactTypes', () => {
           ET01: { label: 'Checklist in progress', systemLabel: 'Checklist in progress', value: 'ET01' },
           ET02: { label: 'Referred to panel', systemLabel: 'Referred to panel', value: 'ET02' },
           ET07: { label: 'Deferred by Practitioner', systemLabel: 'Deferred by Practitioner', value: 'ET07' },
+          ETO4: {
+            label: 'Approval letter sent',
+            value: 'ET04',
+            systemLabel: 'Approval Letter Sent',
+          },
+          ET09: {
+            label: 'Panel date confirmed',
+            value: 'ET09',
+            systemLabel: 'Panel Date Confirmed',
+          },
+          ET03: {
+            label: 'Panel decision approved',
+            value: 'ET03',
+            systemLabel: 'Panel Decision Approved',
+          },
+          ET05: {
+            label: 'Panel decision declined – supervision package not delivered',
+            value: 'ET05',
+            systemLabel: 'Panel Decision Declined – SP not delivered',
+          },
+          ET06: {
+            label: 'Panel decision declined – RMP not addressed',
+            value: 'ET06',
+            systemLabel: 'Panel Decision Declined – RMP not addressed',
+          },
+          ET08: {
+            label: 'Panel decision declined – other (please state)',
+            value: 'ET08',
+            systemLabel: 'Panel Decision Declined – Other',
+          },
         },
         relatesTo: ['Pre-CJA Events', 'CJA/ORA Events'],
         sensitive: false,

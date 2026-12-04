@@ -1741,6 +1741,50 @@ export const ContactTypeInfo = (flags: FeatureFlags = {}): ContactTypeDetails =>
                 value: 'ET07',
                 systemLabel: 'Deferred by Practitioner',
               },
+              ETO4: {
+                label: 'Approval letter sent',
+                value: 'ET04',
+                systemLabel: 'Approval Letter Sent',
+              },
+              ET09: {
+                label: 'Panel date confirmed',
+                value: 'ET09',
+                systemLabel: 'Panel Date Confirmed',
+              },
+              ET03: {
+                label: 'Panel decision approved',
+                value: 'ET03',
+                systemLabel: 'Panel Decision Approved',
+              },
+              ET05: {
+                label: 'Panel decision declined – supervision package not delivered',
+                value: 'ET05',
+                systemLabel: 'Panel Decision Declined – SP not delivered',
+              },
+              ET06: {
+                label: 'Panel decision declined – RMP not addressed',
+                value: 'ET06',
+                systemLabel: 'Panel Decision Declined – RMP not addressed',
+              },
+              ET08: {
+                label: 'Panel decision declined – other (please state)',
+                value: 'ET08',
+                systemLabel: 'Panel Decision Declined – Other',
+              },
+              ...(flags.enableETAdditionalOutcomes20261117Squad3
+                ? {
+                    ET10: {
+                      label: 'Panel decision declined - further information required',
+                      value: 'ET10',
+                      systemLabel: 'Panel Decision Declined - Further information reqd',
+                    },
+                    ET11: {
+                      label: 'Not suitable for early termination - Impact/Reset',
+                      value: 'ET11',
+                      systemLabel: 'Not suitable for ET - Impact/Reset',
+                    },
+                  }
+                : {}),
             },
           },
         }
