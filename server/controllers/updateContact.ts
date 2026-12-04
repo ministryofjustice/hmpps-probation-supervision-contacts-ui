@@ -74,7 +74,7 @@ const updateContactController = {
           res.locals.flags,
         )
         if (isEarlyTermination) {
-          currentOutcome = result.currentOutcome
+          currentOutcome = result?.currentOutcome
         }
         outcomeSection = result.outcomeSection
         outcomeLabel = result.outcomeLabel

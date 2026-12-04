@@ -181,7 +181,7 @@ describe('Update contact page', () => {
           outcome: 'Missing outcome',
         },
       })
-      expect($('.govuk-error-summary')).toBeTruthy()
+      expect($('.govuk-error-summary')).toHaveLength(1)
       expect($('.govuk-error-summary__title').text()).toContain('There is a problem')
       expect($('.govuk-error-summary__list').find('a').eq(0).text()).toEqual('Missing date')
       expect($('.govuk-error-summary__list').find('a').eq(0).attr('href')).toEqual('#date')
@@ -238,7 +238,7 @@ describe('Update contact page', () => {
         isEarlyTermination: true,
       })
 
-      expect($('[data-qa="NATTips"]')).toBeTruthy()
+      expect($('[data-qa="NATTips"]')).toHaveLength(1)
     })
   })
 
